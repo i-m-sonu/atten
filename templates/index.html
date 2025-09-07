@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .video-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .video-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px auto;
+            width: 640px;
+            height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #3498db;
+        }
+        
+        #videoFeed {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        .placeholder {
+            color: white;
+            font-size: 18px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-start {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-stop {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-add {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-view {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .info-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .info-box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .student-list, .attendance-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 5px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            text-align: center;
+        }
+        
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .video-container {
+                width: 100%;
+                max-width: 480px;
+                height: 360px;
+            }
+            
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Attendance System</h1>
+            <p>AI-Powered Face Recognition</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="video-section">
+                <div class="video-container" id="videoContainer">
+                    <div class="placeholder">Camera feed will appear here</div>
+                    <img id="videoFeed" style="display: none;" />
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-start" onclick="startCamera()">📹 Start Camera</button>
+                    <button class="btn btn-stop" onclick="stopCamera()">⏹️ Stop Camera</button>
+                    <button class="btn btn-add" onclick="showAddStudent()">👤 Add Student</button>
+                    <button class="btn btn-view" onclick="viewAttendance()">📋 View Attendance</button>
+                </div>
+                
+                <div id="status" class="status info">Ready to start</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-box">
+                    <h3>📚 Enrolled Students</h3>
+                    <div id="studentList" class="student-list">
+                        Loading students...
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h3>✅ Recent Attendance</h3>
+                    <div id="attendanceList" class="attendance-list">
+                        Loading attendance...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Student</h3>
+            <p>Position your face in the camera and enter your name:</p>
+            <input type="text" id="studentName" placeholder="Enter student name" />
+            <div class="modal-buttons">
+                <button class="btn btn-add" onclick="addStudent()">Add Student</button>
+                <button class="btn btn-stop" onclick="hideAddStudent()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cameraRunning = false;
+        let videoInterval = null;
+        
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function startCamera() {
+            fetch('/start_camera', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        cameraRunning = true;
+                        updateStatus('Camera started successfully', 'success');
+                        startVideoFeed();
+                    } else {
+                        updateStatus('Failed to start camera', 'error');
+                    }
+                })
+                .catch(error => {
+                    updateStatus('Error starting camera', 'error');
+                });
+        }
+        
+        function stopCamera() {
+            fetch('/stop_camera', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    cameraRunning = false;
+                    stopVideoFeed();
+                    updateStatus('Camera stopped', 'info');
+                })
+                .catch(error => {
+                    updateStatus('Error stopping camera', 'error');
+                });
+        }
+        
+        function startVideoFeed() {
+            const videoFeed = document.getElementById('videoFeed');
+            const placeholder = document.querySelector('.placeholder');
+            
+            videoInterval = setInterval(() => {
+                if (cameraRunning) {
+                    fetch('/video_feed')
+                        .then(response => response.text())
+                        .then(data => {
+                            if (data) {
+                                videoFeed.src = data;
+                                videoFeed.style.display = 'block';
+                                placeholder.style.display = 'none';
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Video feed error:', error);
+                        });
+                }
+            }, 100);
+        }
+        
+        function stopVideoFeed() {
+            if (videoInterval) {
+                clearInterval(videoInterval);
+                videoInterval = null;
+            }
+            const videoFeed = document.getElementById('videoFeed');
+            const placeholder = document.querySelector('.placeholder');
+            videoFeed.style.display = 'none';
+            placeholder.style.display = 'block';
+            placeholder.textContent = 'Camera stopped';
+        }
+        
+        function showAddStudent() {
+            if (!cameraRunning) {
+                updateStatus('Please start the camera first', 'error');
+                return;
+            }
+            document.getElementById('addStudentModal').style.display = 'block';
+        }
+        
+        function hideAddStudent() {
+            document.getElementById('addStudentModal').style.display = 'none';
+            document.getElementById('studentName').value = '';
+        }
+        
+        function addStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) {
+                alert('Please enter a student name');
+                return;
+            }
+            
+            fetch('/add_student', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateStatus(data.message, 'success');
+                    hideAddStudent();
+                    loadStudents();
+                } else {
+                    updateStatus(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                updateStatus('Error adding student', 'error');
+            });
+        }
+        
+        function viewAttendance() {
+            loadAttendance();
+        }
+        
+        function loadStudents() {
+            fetch('/get_students')
+                .then(response => response.json())
+                .then(data => {
+                    const list = document.getElementById('studentList');
+                    if (data.students.length === 0) {
+                        list.innerHTML = '<p>No students enrolled yet</p>';
+                    } else {
+                        list.innerHTML = data.students.map(name => 
+                            `<div style="padding: 5px; border-bottom: 1px solid #eee;">👤 ${name}</div>`
+                        ).join('');
+                    }
+                });
+        }
+        
+        function loadAttendance() {
+            fetch('/get_attendance')
+                .then(response => response.json())
+                .then(data => {
+                    const list = document.getElementById('attendanceList');
+                    if (data.records.length === 0) {
+                        list.innerHTML = '<p>No attendance records yet</p>';
+                    } else {
+                        list.innerHTML = data.records.slice(-5).reverse().map(record => 
+                            `<div style="padding: 5px; border-bottom: 1px solid #eee;">
+                                <strong>${record.Name}</strong><br>
+                                📅 ${record.Date} ⏰ ${record.Time}
+                            </div>`
+                        ).join('');
+                    }
+                });
+        }
+        
+        // Load initial data
+        loadStudents();
+        loadAttendance();
+        
+        // Refresh data every 5 seconds
+        setInterval(() => {
+            if (cameraRunning) {
+                loadAttendance();
+            }
+        }, 5000);
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('addStudentModal');
+            if (event.target === modal) {
+                hideAddStudent();
+            }
+        }
+    </script>
+</body>
+</html>
